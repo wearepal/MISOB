@@ -73,6 +73,30 @@ Phase 1–3.
   time. Worth confirming whether this is intentional (some methods unsuitable
   for batch test-time evaluation) or an oversight, before documenting which
   methods are usable where in the README.
+- **`setup.py`'s `install_requires` is missing `pyyaml`.** `carla/__init__.py`
+  does `import yaml` unconditionally, but `yaml` isn't in `setup.py` or
+  `requirements-dev.txt`. Verified by installing into a genuinely fresh venv
+  (`python -m venv .venv && pip install -e .`) on 2026-08-10: `import carla`
+  fails with `ModuleNotFoundError: No module named 'yaml'` until `pyyaml` is
+  installed manually. This went unnoticed in the original working copy because
+  its `.venv` had accumulated packages from unrelated prior work. Documented as
+  a manual extra `pip install pyyaml` step in the README for now (Installation
+  section) rather than editing `setup.py`, pending confirmation this should be
+  a real packaging fix.
+- **`--random-state` doesn't make runs reproducible.** It only seeds the
+  `train_test_split` in `__main__` (`run_misob.py:1032`) and the training-metrics
+  subsampling (`run_misob.py:406`). It does **not** seed PyTorch's model weight
+  initialization or the per-epoch batch permutation
+  (`np.random.permutation(dataset_len)`, `run_misob.py:304` — no `np.random.seed`
+  or `torch.manual_seed` call exists anywhere in the file). Verified: running
+  the identical Quick Start command twice (`--dataset-name adult --pre-epoch 1
+  --total-epoch 2 --n-eval-train-metrics 20 --train-recourse-method GS
+  --random-state 42`) produced different metric values both times (e.g.
+  `group_accuracy/race_White_0.0` = 0.8497 vs 0.8431), same CSV shape/columns
+  though. README now documents this caveat instead of implying exact
+  reproducibility. `[TB-CONFIRM]` whether full reproducibility (fixing
+  torch/numpy global seed) is expected/wanted, since that would be a one-line
+  fix but touches training behavior, not just argparse.
 
 ## For the 12 Aug meeting (per brief section 7)
 

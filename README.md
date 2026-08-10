@@ -55,6 +55,9 @@ on Python ≥3.10.
 python -m venv .venv
 source .venv/bin/activate
 pip install -e .                    # installs carla-recourse + MISOB's runtime deps (see setup.py)
+pip install pyyaml                  # required by carla/__init__.py but missing from setup.py's
+                                     # install_requires — verified: `pip install -e .` alone raises
+                                     # `ModuleNotFoundError: No module named 'yaml'` on import. [TB-CONFIRM]
 pip install -r requirements-dev.txt # optional: dev/test/docs tooling
 ```
 
@@ -76,8 +79,9 @@ python run_misob.py \
   --random-state 42
 ```
 
-This is the exact command used to produce the example input/output shown below (verified to run
-end-to-end). It will:
+This is the exact command used to produce the example input/output shown below, and it has been
+verified to run end-to-end in a clean environment (fresh venv, `pip install -e .`) — see §4.2 for a
+caveat on exact numeric reproducibility. It will:
 1. split `adult.csv` into `adult_train.csv` / `adult_test.csv` (`--test-size`, default 0.3),
 2. train the base classifier with MISOB's social-burden re-weighting, logging per-epoch metrics to
    `results_num/adult_GS_burden_pretrain1_total2_sensrace_sex_rs42_training_metrics_log.csv`,
@@ -144,7 +148,7 @@ you call them directly instead of via the CLI.
 |---|---|---|---|
 | `--dataset-name` | str | `adult` | Dataset to use: `adult`, `givemesomecredit`, or `credit`. |
 | `--sens-attr` | list[str] | `["race", "sex"]` | Sensitive attribute(s) to track/re-weight on. ⚠️ Cannot currently be overridden via CLI — see §3. |
-| `--random-state` | int | `1234` | Seed for train/test split and metric-subsampling reproducibility. |
+| `--random-state` | int | `1234` | Seed for the train/test split and the training-metrics subsampling **only**. ⚠️ It does **not** seed PyTorch's model weight initialization or the per-epoch batch order (`np.random.permutation` in `train_social_burden`), so re-running the same command does **not** reproduce bit-identical output — verified by running the exact Quick Start command in §3 twice, which produced different (though same-shape) metrics. `[TB-CONFIRM]`. |
 | `--test-size` | float | `0.3` | Fraction of data held out for the test split. |
 | `--base-model` | str | `ann` | Base classifier: `ann` (PyTorch MLP) or `linear`. |
 | `--hidden-sizes` | list[int] | `[128, 128]` | Hidden layer sizes for `ann`. Ignored for `linear`. ⚠️ Cannot currently be overridden via CLI — see §3. |
@@ -205,8 +209,10 @@ this omission is intentional.
 | `group_cost/<group>` | Mean recourse cost for rejected individuals in `<group>`. |
 | `group_burden/<group>` | Mean social burden for `<group>` (`0` for `y_true=1` individuals, else recourse cost). |
 
-Example (verified run, real values — `race_White=0.0` means "not White" given the dataset's one-hot
-encoding, per §4.1):
+Example (real, non-fabricated values from one actual run of the §3 command — but note the
+reproducibility caveat on `--random-state` above: re-running the identical command will produce
+slightly different numbers, not these exact ones. `race_White=0.0` means "not White" given the
+dataset's one-hot encoding, per §4.1):
 
 ```csv
 metric/group,value
