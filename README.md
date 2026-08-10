@@ -48,7 +48,7 @@ input (tabular data + sensitive attribute) ──▶ MISOB training loop (base c
 The repository was developed and is validated in this documentation against **Python 3.9**, with
 `torch==2.8.0`, `pandas==2.3.3`, `scikit-learn==1.6.1`, `numpy==2.0.2` (the exact combination the Quick
 Start below was run against). `setup.py` does not pin these versions itself — if you hit incompatibilities
-on a different combination, pin to the versions above. `[TB-CONFIRM]`: the project has not been validated
+on a different combination, pin to the versions above. The project has not been validated
 on Python ≥3.10.
 
 ```bash
@@ -57,7 +57,7 @@ source .venv/bin/activate
 pip install -e .                    # installs carla-recourse + MISOB's runtime deps (see setup.py)
 pip install pyyaml                  # required by carla/__init__.py but missing from setup.py's
                                      # install_requires — verified: `pip install -e .` alone raises
-                                     # `ModuleNotFoundError: No module named 'yaml'` on import. [TB-CONFIRM]
+                                     # `ModuleNotFoundError: No module named 'yaml'` on import.
 pip install -r requirements-dev.txt # optional: dev/test/docs tooling
 ```
 
@@ -109,7 +109,7 @@ the German Credit ("Statlog") data respectively, under exactly the filenames abo
 run `run_misob.py` from. `givemesomecredit` additionally goes through an in-script cleaning step
 (`fix_give_me_credit`: clips outliers in `DebtRatio`/`MonthlyIncome`/`RevolvingUtilizationOfUnsecuredLines`,
 caps late-payment counters) and class-balancing (downsampling the majority class) before training.
-`[TB-CONFIRM]`: exact expected source/version of each raw file.
+Exact expected source/version of each raw file is not specified in the code.
 
 Internally, `CsvCatalog` (from the vendored CARLA) preprocesses the raw CSV before training/recourse:
 continuous columns are scaled to `[0, 1]` (min-max), and categorical columns are one-hot encoded, with
@@ -142,7 +142,7 @@ you call them directly instead of via the CLI.
 |---|---|---|---|
 | `--dataset-name` | str | `adult` | Dataset to use: `adult`, `givemesomecredit`, or `credit`. |
 | `--sens-attr` | list[str] | `["race", "sex"]` | Sensitive attribute(s) to track/re-weight on, e.g. `--sens-attr race sex`. |
-| `--random-state` | int | `1234` | Seed for the train/test split and the training-metrics subsampling **only**. ⚠️ It does **not** seed PyTorch's model weight initialization or the per-epoch batch order (`np.random.permutation` in `train_social_burden`), so re-running the same command does **not** reproduce bit-identical output — verified by running the exact Quick Start command in §3 twice, which produced different (though same-shape) metrics. `[TB-CONFIRM]`. |
+| `--random-state` | int | `1234` | Seed for the train/test split and the training-metrics subsampling **only**. ⚠️ It does **not** seed PyTorch's model weight initialization or the per-epoch batch order (`np.random.permutation` in `train_social_burden`), so re-running the same command does **not** reproduce bit-identical output — verified by running the exact Quick Start command in §3 twice, which produced different (though same-shape) metrics. |
 | `--test-size` | float | `0.3` | Fraction of data held out for the test split. |
 | `--base-model` | str | `ann` | Base classifier: `ann` (PyTorch MLP) or `linear`. |
 | `--hidden-sizes` | list[int] | `[128, 128]` | Hidden layer sizes for `ann`, e.g. `--hidden-sizes 64 32`. Ignored for `linear`. |
@@ -152,9 +152,9 @@ you call them directly instead of via the CLI.
 | `--pre-epoch` | int | `3` | Warm-up epochs before MISOB's burden-based re-weighting kicks in. |
 | `--total-epoch` | int | `6` | Total training epochs (must be ≥ `--pre-epoch`). |
 | `--n-eval-train-metrics` | int | `100` | Number of training instances sampled each epoch to compute the logged training metrics. |
-| `--train-recourse-method` | str | `WT` | Recourse method used during training's re-weighting step: `GS` (Growing Spheres), `WT` (Wachter), or `CCHVAE`. `AR` (Actionable Recourse) and `FACE` are implemented in `train_social_burden`'s internal method map but **not wired up in the CLI's `__main__` block** (no corresponding `recourse_hyperparam` preset), so passing them via CLI currently raises `NameError`. `[TB-CONFIRM]`. |
+| `--train-recourse-method` | str | `WT` | Recourse method used during training's re-weighting step: `GS` (Growing Spheres), `WT` (Wachter), or `CCHVAE`. `AR` (Actionable Recourse) and `FACE` are implemented in `train_social_burden`'s internal method map but **not wired up in the CLI's `__main__` block** (no corresponding `recourse_hyperparam` preset), so passing them via CLI currently raises `NameError`. |
 | `--test-recourse-method` | str | `None` (falls back to `--train-recourse-method`) | Recourse method used at test-time evaluation: `GS`, `WT`, or `CCHVAE` only — `AR`/`FACE` are not supported at test time at all (`test_recourse`'s method map omits them). |
-| `--fair-strategy` | str | `burden` | Only `burden` (MISOB) is currently wired to run training+testing in `__main__`; the flag exists but no alternative branch is implemented. `[TB-CONFIRM]`. |
+| `--fair-strategy` | str | `burden` | Only `burden` (MISOB) is currently wired to run training+testing in `__main__`; the flag exists but no alternative branch is implemented. |
 
 ## 5. Output specification
 
@@ -191,8 +191,7 @@ epoch,accuracy,cost_gap_race_White,burden_gap_race_White,acc_race_White_0.0,acc_
 
 **Long/"tidy" format**, one row per `(metric, group)` pair, columns `metric/group,value` (41 rows for the
 `adult` example). Note the asymmetry with §5.1: `fpr` is computed internally during test evaluation but
-**not exported** here — only `accuracy`, `ar`, `tpr`, `cost`, and `burden` are. `[TB-CONFIRM]` whether
-this omission is intentional.
+**not exported** here — only `accuracy`, `ar`, `tpr`, `cost`, and `burden` are.
 
 | `metric/group` prefix | Meaning |
 |---|---|
@@ -232,9 +231,7 @@ per-dataset/per-method hyperparameters used to produce the paper's tables are no
 this repo (no experiment-sweep config beyond `experimental_setup.yaml`, which holds CARLA's own generic
 recourse-method hyperparameter defaults, not MISOB's paper-specific sweep). There is also a known
 discrepancy between the paper (Table 2 reports the burden/accuracy trade-off weight α=0.3) and the code
-(hardcoded `0.2` at `run_misob.py:377`, not exposed via CLI or any config file at all). `[TB-CONFIRM]`
-with the authors whether `0.2` was an earlier/different run's setting before treating any single CLI
-invocation as "the" paper reproduction.
+(hardcoded `0.2` at `run_misob.py:377`, not exposed via CLI or any config file at all).
 
 ## 7. Citation
 
@@ -249,11 +246,10 @@ invocation as "the" paper reproduction.
 ```
 
 Extended version (arXiv): [arxiv.org/abs/2509.04128](https://arxiv.org/abs/2509.04128).
-`[TB-CONFIRM]`: exact AAAI proceedings page range/DOI/volume were not yet visible in the local paper PDF
+Exact AAAI proceedings page range/DOI/volume were not yet visible in the local paper PDF
 (only the AAAI-26 first-page stamp, page 19693) and should be filled in once the official proceedings
 entry is published. Also note the paper PDF lists the code URL as `github.com/abarrainkua/MISOB`, while
-this repository is `github.com/wearepal/MISOB` — `[TB-CONFIRM]` whether the paper's camera-ready should
-be updated, or whether one is a fork/mirror of the other.
+this repository is `github.com/wearepal/MISOB`.
 
 ## 8. License & Acknowledgements
 
