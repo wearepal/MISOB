@@ -238,9 +238,9 @@ per-dataset/per-method hyperparameters used to produce the paper's tables are no
 this repo (no experiment-sweep config beyond `experimental_setup.yaml`, which holds CARLA's own generic
 recourse-method hyperparameter defaults, not MISOB's paper-specific sweep). There is also a known
 discrepancy between the paper (Table 2 reports the burden/accuracy trade-off weight α=0.3) and the code
-(hardcoded `0.2` at `run_misob.py:377`, not exposed via CLI at all) — see
-[`NOTES/open_questions_for_novi.md`](NOTES/open_questions_for_novi.md) item 1. `[TB-CONFIRM]` with the
-authors before treating any single CLI invocation as "the" paper reproduction.
+(hardcoded `0.2` at `run_misob.py:377`, not exposed via CLI or any config file at all). `[TB-CONFIRM]`
+with the authors whether `0.2` was an earlier/different run's setting before treating any single CLI
+invocation as "the" paper reproduction.
 
 ## 7. Citation
 
