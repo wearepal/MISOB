@@ -88,12 +88,6 @@ caveat on exact numeric reproducibility. It will:
 3. evaluate the trained classifier's recourse fairness on the held-out test split, logging to
    `results_num/adult_trainGS_testGS_burden_pretrain1_total2_sensrace_sex_rs42_test_metrics_log.csv`.
 
-**⚠️ `--sens-attr` and `--hidden-sizes` currently cannot be overridden from the CLI** — they are declared
-with `argparse`'s `nargs='?'` (accepts at most one token), while the code expects a *list* (multiple
-sensitive attributes, multiple hidden-layer sizes). Passing `--sens-attr race sex` raises `unrecognized
-arguments: sex`; passing `--sens-attr race` alone silently iterates the string character-by-character
-downstream and crashes. Until this is fixed, omit both flags and rely on their defaults
-(`sens_attr=["race", "sex"]`, `hidden_sizes=[128, 128]`). `[TB-CONFIRM]`.
 
 ## 4. Input specification
 
@@ -147,11 +141,11 @@ you call them directly instead of via the CLI.
 | Flag | Type | Default | Description |
 |---|---|---|---|
 | `--dataset-name` | str | `adult` | Dataset to use: `adult`, `givemesomecredit`, or `credit`. |
-| `--sens-attr` | list[str] | `["race", "sex"]` | Sensitive attribute(s) to track/re-weight on. ⚠️ Cannot currently be overridden via CLI — see §3. |
+| `--sens-attr` | list[str] | `["race", "sex"]` | Sensitive attribute(s) to track/re-weight on, e.g. `--sens-attr race sex`. |
 | `--random-state` | int | `1234` | Seed for the train/test split and the training-metrics subsampling **only**. ⚠️ It does **not** seed PyTorch's model weight initialization or the per-epoch batch order (`np.random.permutation` in `train_social_burden`), so re-running the same command does **not** reproduce bit-identical output — verified by running the exact Quick Start command in §3 twice, which produced different (though same-shape) metrics. `[TB-CONFIRM]`. |
 | `--test-size` | float | `0.3` | Fraction of data held out for the test split. |
 | `--base-model` | str | `ann` | Base classifier: `ann` (PyTorch MLP) or `linear`. |
-| `--hidden-sizes` | list[int] | `[128, 128]` | Hidden layer sizes for `ann`. Ignored for `linear`. ⚠️ Cannot currently be overridden via CLI — see §3. |
+| `--hidden-sizes` | list[int] | `[128, 128]` | Hidden layer sizes for `ann`, e.g. `--hidden-sizes 64 32`. Ignored for `linear`. |
 | `--activation` | str | `relu` | Activation for `ann`: `relu`, `tanh`, `sigmoid`, `leaky_relu`, `elu`, or `gelu`. |
 | `--learning-rate` | float | `0.001` | SGD learning rate for the classifier. |
 | `--batch-size` | int | `256` | Mini-batch size for training. |
