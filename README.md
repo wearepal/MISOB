@@ -45,19 +45,15 @@ input (tabular data + sensitive attribute) ──▶ MISOB training loop (base c
 
 ## 2. Installation / Environment
 
-The repository was developed and is validated in this documentation against **Python 3.9**, with
-`torch==2.8.0`, `pandas==2.3.3`, `scikit-learn==1.6.1`, `numpy==2.0.2` (the exact combination the Quick
-Start below was run against). `setup.py` does not pin these versions itself — if you hit incompatibilities
-on a different combination, pin to the versions above. The project has not been validated
-on Python ≥3.10.
+Verified to run end-to-end on both **Python 3.9** and **Python 3.11**, with `pandas<3` pinned in
+`setup.py` (newer pandas releases break a `pd.factorize()` call used to build intersectional
+sensitive-attribute groups). Other dependencies (`torch`, `scikit-learn`, `numpy`) are left unpinned
+and will resolve to whatever your platform's package index offers.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install -e .                    # installs carla-recourse + MISOB's runtime deps (see setup.py)
-pip install pyyaml                  # required by carla/__init__.py but missing from setup.py's
-                                     # install_requires — verified: `pip install -e .` alone raises
-                                     # `ModuleNotFoundError: No module named 'yaml'` on import.
 pip install -r requirements-dev.txt # optional: dev/test/docs tooling
 ```
 
