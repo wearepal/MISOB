@@ -34,6 +34,7 @@ setup(
         "Programming Language :: Python :: 3.7",
     ],
     packages=find_packages(exclude=("test",)),
+    py_modules=["run_misob"],
     include_package_data=True,
     install_requires=[
         "protobuf",
