@@ -931,7 +931,7 @@ def parse_args():
 
     parser.add_argument("--random-state", type=int, default=1234)
     parser.add_argument("--dataset-name", type=str, default="adult", help="The name of the dataset")
-    parser.add_argument("--sens-attr", default=["race", "sex"], nargs='?', help="The sensitive attribute(s)")
+    parser.add_argument("--sens-attr", default=["race", "sex"], nargs='+', help="The sensitive attribute(s)")
     parser.add_argument("--test-size", type=float, default=0.3, help="The proportion of points for test.")
     parser.add_argument("--pre-epoch", type=int, default=3, help="The number of pre-train epochs (warm-up).")
     parser.add_argument("--total-epoch", type=int, default=6, help="The number of total epochs.")
@@ -941,7 +941,7 @@ def parse_args():
     parser.add_argument("--activation", type=str, default="relu", help="Activation function for the NN")
     parser.add_argument("--train-recourse-method", type=str, default="WT", help="The method for recourse at training.")
     parser.add_argument("--test-recourse-method", type=str, default=None, help="The method for recourse at deployment.")
-    parser.add_argument("--hidden-sizes", default=[128, 128], nargs='?', help="The size(s) of the hidden layer(s).")
+    parser.add_argument("--hidden-sizes", type=int, default=[128, 128], nargs='+', help="The size(s) of the hidden layer(s).")
     parser.add_argument("--fair-strategy", type=str, default="burden", help="The fairness strategy.")
     parser.add_argument("--base-model", type=str, default="ann", help="The base model.")
     
