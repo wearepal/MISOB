@@ -22,6 +22,8 @@ import torch
 import itertools
 import argparse
 
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
 
 def train_social_burden(dataset='adult', file_path=None, sens_attr=['race'], lr=0.001, epochs=10, batch_size=256, base_model="ann",
                         hidden_sizes=[128, 128], activation_name="relu", verbose=True, pretrain_epochs=2, save_training_metrics=True,
@@ -1082,4 +1084,4 @@ if __name__ == "__main__":
 
     print("Testing ended!")
 
-print(test_metrics)
+    print(test_metrics)
