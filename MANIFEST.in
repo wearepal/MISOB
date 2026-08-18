@@ -2,3 +2,6 @@ recursive-exclude test *
 include carla/*.yaml
 include experiments/*
 include LICENSE
+include LICENSES/*
+include carla/LICENSE
+include THIRD_PARTY_NOTICES.md
