@@ -1,16 +1,11 @@
 import pathlib
-import re
 
 from setuptools import find_packages, setup
 
-VERSIONFILE = "carla/_version.py"
-verstrline = open(VERSIONFILE, "rt").read()
-VSRE = r"^__version__ = ['\"]([^'\"]*)['\"]"
-mo = re.search(VSRE, verstrline, re.M)
-if mo:
-    VERSION = mo.group(1)
-else:
-    raise RuntimeError("Unable to find version string in %s." % (VERSIONFILE,))
+# MISOB's own package version. Deliberately not read from carla/_version.py:
+# that file is part of the vendored, MIT-licensed CARLA code (see
+# THIRD_PARTY_NOTICES.md) and identifies CARLA's own version, not MISOB's.
+VERSION = "0.1.0"
 
 # The directory containing this file
 HERE = pathlib.Path(__file__).parent
@@ -19,19 +14,21 @@ HERE = pathlib.Path(__file__).parent
 README = (HERE / "README.md").read_text()
 
 setup(
-    name="carla-recourse",
+    name="misob",
     version=VERSION,
-    description="A library for counterfactual recourse",
+    description="MISOB (MInimax SOcial Burden): an algorithmic recourse method that minimizes "
+                "worst-case social burden across groups. Built on top of CARLA "
+                "(https://github.com/carla-recourse/CARLA); see THIRD_PARTY_NOTICES.md.",
     long_description=README,
     long_description_content_type="text/markdown",
-    url="https://github.com/carla-recourse/CARLA",
-    author="Martin Pawelczyk, Sascha Bielawski, Johannes van den Heuvel, Tobias Richter and Gjergji Kasneci",
-    author_email="martin.pawelczyk@uni-tuebingen.de",
-    license="MIT",
+    url="https://github.com/wearepal/MISOB",
+    author="Ainhize Barrainkua, Giovanni De Toni, Jose A. Lozano, Novi Quadrianto",
+    author_email="abarrainkua@bcamath.org",
+    license="Apache-2.0",
     classifiers=[
-        "License :: OSI Approved :: MIT License",
+        "License :: OSI Approved :: Apache Software License",
         "Programming Language :: Python :: 3",
-        "Programming Language :: Python :: 3.7",
+        "Programming Language :: Python :: 3.9",
     ],
     packages=find_packages(exclude=("test",)),
     py_modules=["run_misob"],
